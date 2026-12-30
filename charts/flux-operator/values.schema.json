@@ -1,638 +1,962 @@
 {
-    "$schema": "https://json-schema.org/draft/2019-09/schema",
-    "type": "object",
-    "required": [
-        "resources",
-        "securityContext"
-    ],
-    "properties": {
-        "affinity": {
-            "default": {
-                "nodeAffinity": {
-                    "requiredDuringSchedulingIgnoredDuringExecution": {
-                        "nodeSelectorTerms": [
-                            {
-                                "matchExpressions": [
-                                    {
-                                        "key": "kubernetes.io/os",
-                                        "operator": "In",
-                                        "values": [
-                                            "linux"
-                                        ]
-                                    }
-                                ]
-                            }
-                        ]
-                    }
-                }
-            },
-            "type": "object",
-            "properties": {
-                "nodeAffinity": {
-                    "type": "object",
-                    "properties": {
-                        "requiredDuringSchedulingIgnoredDuringExecution": {
-                            "type": "object",
-                            "properties": {
-                                "nodeSelectorTerms": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "matchExpressions": {
-                                                "type": "array",
-                                                "items": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "key": {
-                                                            "type": "string"
-                                                        },
-                                                        "operator": {
-                                                            "type": "string"
-                                                        },
-                                                        "values": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "type": "object",
+  "required": [
+    "resources",
+    "securityContext"
+  ],
+  "properties": {
+    "nameOverride": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fullnameOverride": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "multitenancy": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "defaultServiceAccount",
+        "defaultWorkloadIdentityServiceAccount"
+      ],
+      "properties": {
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
-        "apiPriority": {
-            "default": {
-                "enabled": false,
-                "extraServiceAccounts": [],
-                "level": "workload-high"
-            },
-            "type": "object",
-            "properties": {
-                "enabled": {
-                    "type": "boolean"
-                },
-                "extraServiceAccounts": {
-                    "type": "array"
-                },
-                "level": {
-                    "type": "string"
-                }
-            }
+        "enabledForWorkloadIdentity": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
-        "commonAnnotations": {
-            "type": "object"
+        "defaultServiceAccount": {
+          "type": "string"
         },
-        "commonLabels": {
-            "type": "object"
+        "defaultWorkloadIdentityServiceAccount": {
+          "type": "string"
+        }
+      }
+    },
+    "reporting": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "interval"
+      ],
+      "properties": {
+        "interval": {
+          "type": "string"
+        }
+      }
+    },
+    "web": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
-        "extraArgs": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-                "type": "string"
-            }
+        "config": {
+          "type": [
+            "object",
+            "null"
+          ]
         },
-        "extraEnvs": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-                "type": "object"
-            }
+        "configSecretName": {
+          "default": "",
+          "type": [
+            "string",
+            "null"
+          ]
         },
-        "extraVolumeMounts": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-                "type": "object"
-            }
-        },
-        "extraVolumes": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-                "type": "object"
-            }
-        },
-        "fullnameOverride": {
+        "authorizedClientSPIFFEIDs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "uniqueItems": true,
+          "items": {
             "type": "string"
+          }
         },
-        "hostNetwork": {
-            "default": false,
-            "type": "boolean"
-        },
-        "image": {
-            "type": "object",
-            "required": [
-                "repository"
-            ],
-            "properties": {
-                "imagePullPolicy": {
-                    "type": "string",
-                    "enum": [
-                        "IfNotPresent",
-                        "Always",
-                        "Never"
-                    ]
-                },
-                "pullSecrets": {
-                    "type": "array",
-                    "uniqueItems": true,
-                    "items": {
-                        "type": "object"
-                    }
-                },
-                "repository": {
-                    "type": "string"
-                },
-                "tag": {
-                    "type": "string"
-                }
+        "userActions": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "access": {
+              "default": "Impersonated",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "Impersonated",
+                "FineGrained",
+                null
+              ]
             }
+          }
         },
-        "installCRDs": {
-            "default": true,
-            "type": "boolean"
-        },
-        "livenessProbe": {
-            "default": {
-                "httpGet": {
-                    "path": "/healthz",
-                    "port": "http"
-                },
-                "initialDelaySeconds": 15,
-                "periodSeconds": 20
-            },
-            "type": "object",
-            "properties": {
-                "httpGet": {
-                    "type": "object",
-                    "properties": {
-                        "path": {
-                            "type": "string"
-                        },
-                        "port": {
-                            "type": [
-                                "string",
-                                "integer"
-                            ]
-                        }
-                    }
-                },
-                "initialDelaySeconds": {
-                    "type": "integer"
-                },
-                "periodSeconds": {
-                    "type": "integer"
-                }
+        "networkPolicy": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "create": {
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
-        },
-        "logLevel": {
-            "type": "string",
-            "enum": [
-                "debug",
-                "info",
-                "error"
-            ]
-        },
-        "marketplace": {
-            "type": "object",
-            "properties": {
-                "account": {
-                    "type": "string"
-                },
-                "license": {
-                    "type": "string"
-                },
-                "type": {
-                    "type": "string"
-                }
-            }
-        },
-        "multitenancy": {
-            "type": "object",
-            "required": [
-                "defaultServiceAccount",
-                "defaultWorkloadIdentityServiceAccount"
-            ],
-            "properties": {
-                "defaultServiceAccount": {
-                    "type": "string"
-                },
-                "defaultWorkloadIdentityServiceAccount": {
-                    "type": "string"
-                },
-                "enabled": {
-                    "type": "boolean"
-                },
-                "enabledForWorkloadIdentity": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "nameOverride": {
-            "type": "string"
-        },
-        "nodeSelector": {
-            "type": "object"
-        },
-        "podSecurityContext": {
-            "default": {
-                "fsGroup": 1337
-            },
-            "type": "object"
-        },
-        "ports": {
-            "type": "object",
-            "required": [
-                "metrics",
-                "health",
-                "web"
-            ],
-            "properties": {
-                "health": {
-                    "type": "integer",
-                    "maximum": 65535,
-                    "minimum": 1
-                },
-                "metrics": {
-                    "type": "integer",
-                    "maximum": 65535,
-                    "minimum": 1
-                },
-                "web": {
-                    "type": "integer",
-                    "maximum": 65535,
-                    "minimum": 1
-                }
-            }
-        },
-        "priorityClassName": {
-            "default": "system-cluster-critical",
-            "type": "string"
+          }
         },
         "rbac": {
-            "type": "object",
-            "properties": {
-                "create": {
-                    "type": "boolean"
-                },
-                "createAggregation": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "readinessProbe": {
-            "default": {
-                "httpGet": {
-                    "path": "/readyz",
-                    "port": "http"
-                },
-                "initialDelaySeconds": 5,
-                "periodSeconds": 10
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "createRoles": {
+              "default": true,
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
-            "type": "object",
-            "properties": {
-                "httpGet": {
-                    "type": "object",
-                    "properties": {
-                        "path": {
-                            "type": "string"
-                        },
-                        "port": {
-                            "type": [
-                                "string",
-                                "integer"
-                            ]
-                        }
-                    }
-                },
-                "initialDelaySeconds": {
-                    "type": "integer"
-                },
-                "periodSeconds": {
-                    "type": "integer"
-                }
+            "createAggregation": {
+              "default": false,
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
+          }
         },
-        "reporting": {
-            "type": "object",
-            "required": [
-                "interval"
-            ],
-            "properties": {
-                "interval": {
-                    "type": "string"
-                }
-            }
+        "serverOnly": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
-        "resources": {
-            "type": "object",
-            "properties": {
-                "limits": {
-                    "type": "object",
-                    "properties": {
-                        "cpu": {
-                            "type": "string"
-                        },
-                        "memory": {
-                            "type": "string"
-                        }
-                    }
-                },
-                "requests": {
-                    "default": {
-                        "cpu": "100m",
-                        "memory": "64Mi"
-                    },
-                    "type": "object",
-                    "properties": {
-                        "cpu": {
-                            "type": "string"
-                        },
-                        "memory": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
+        "serverReplicas": {
+          "default": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
         },
-        "securityContext": {
-            "type": "object",
-            "properties": {
-                "allowPrivilegeEscalation": {
-                    "default": false,
-                    "type": "boolean"
-                },
-                "capabilities": {
-                    "default": {
-                        "drop": [
-                            "ALL"
-                        ]
-                    },
-                    "type": "object",
-                    "properties": {
-                        "drop": {
-                            "type": "array",
-                            "uniqueItems": true,
-                            "items": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                },
-                "readOnlyRootFilesystem": {
-                    "default": true,
-                    "type": "boolean"
-                },
-                "runAsNonRoot": {
-                    "default": true,
-                    "type": "boolean"
-                },
-                "seccompProfile": {
-                    "default": {
-                        "type": "RuntimeDefault"
-                    },
-                    "type": "object",
-                    "properties": {
-                        "type": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "service": {
-            "type": "object",
-            "properties": {
-                "ipFamilyPolicy": {
-                    "type": "string",
-                    "enum": [
-                        "",
-                        "SingleStack",
-                        "PreferDualStack",
-                        "RequireDualStack"
-                    ]
-                }
-            }
-        },
-        "serviceAccount": {
-            "default": {
-                "automount": true,
-                "create": true,
-                "name": ""
+        "ingress": {
+          "default": {
+            "annotations": {},
+            "className": "",
+            "enabled": false
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "enabled": {
+              "default": false,
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
-            "type": "object",
-            "properties": {
-                "automount": {
-                    "type": "boolean"
-                },
-                "create": {
-                    "type": "boolean"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
-        "serviceMonitor": {
-            "default": {
-                "create": false,
-                "interval": "60s",
-                "scrapeTimeout": "30s"
+            "className": {
+              "type": [
+                "string",
+                "null"
+              ]
             },
-            "type": "object",
-            "properties": {
-                "create": {
-                    "type": "boolean"
-                },
-                "interval": {
-                    "type": "string"
-                },
-                "labels": {
-                    "type": "object"
-                },
-                "scrapeTimeout": {
-                    "type": "string"
-                }
-            }
-        },
-        "spiffe": {
-            "type": "object",
-            "properties": {
-                "brokerAPI": {
-                    "type": "object",
-                    "properties": {
-                        "endpoint": {
-                            "type": "string"
-                        },
-                        "ids": {
-                            "type": "array",
-                            "uniqueItems": true,
-                            "items": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                },
-                "workloadAPI": {
-                    "type": "object",
-                    "properties": {
-                        "csiDriver": {
-                            "type": "string"
-                        },
-                        "endpoint": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "strategy": {
-            "type": "object"
-        },
-        "tolerations": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
+            "annotations": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "hosts": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "uniqueItems": true,
+              "items": {
                 "type": "object"
+              }
+            },
+            "tls": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "uniqueItems": true,
+              "items": {
+                "type": "object"
+              }
             }
+          }
+        },
+        "httpRoute": {
+          "default": {
+            "annotations": {},
+            "enabled": false,
+            "hostnames": [],
+            "parentRefs": []
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "enabled": {
+              "default": false,
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "annotations": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "parentRefs": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "uniqueItems": true,
+              "items": {
+                "type": "object"
+              }
+            },
+            "hostnames": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "installCRDs": {
+      "default": true,
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "commonAnnotations": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "commonLabels": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "image": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "repository"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pullSecrets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "uniqueItems": true,
+          "items": {
+            "type": "object"
+          }
+        },
+        "imagePullPolicy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "IfNotPresent",
+            "Always",
+            "Never",
+            null
+          ]
+        }
+      }
+    },
+    "priorityClassName": {
+      "default": "system-cluster-critical",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "apiPriority": {
+      "default": {
+        "enabled": false,
+        "extraServiceAccounts": [],
+        "level": "workload-high"
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "level": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extraServiceAccounts": {
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "limits": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "cpu": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "memory": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "requests": {
+          "default": {
+            "cpu": "100m",
+            "memory": "64Mi"
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "cpu": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "memory": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "livenessProbe": {
+      "default": {
+        "httpGet": {
+          "path": "/healthz",
+          "port": "http"
+        },
+        "initialDelaySeconds": 15,
+        "periodSeconds": 20
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "httpGet": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "port": {
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "initialDelaySeconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "periodSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "readinessProbe": {
+      "default": {
+        "httpGet": {
+          "path": "/readyz",
+          "port": "http"
+        },
+        "initialDelaySeconds": 5,
+        "periodSeconds": 10
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "httpGet": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "port": {
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "initialDelaySeconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "periodSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "serviceAccount": {
+      "default": {
+        "automount": true,
+        "create": true,
+        "name": ""
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "create": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "automount": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "rbac": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "create": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "createAggregation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "podSecurityContext": {
+      "default": {
+        "fsGroup": 1337
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "securityContext": {
+      "type": "object",
+      "properties": {
+        "runAsNonRoot": {
+          "default": true,
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "readOnlyRootFilesystem": {
+          "default": true,
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "allowPrivilegeEscalation": {
+          "default": false,
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "capabilities": {
+          "default": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "drop": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "seccompProfile": {
+          "default": {
+            "type": "RuntimeDefault"
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "affinity": {
+      "default": {
+        "nodeAffinity": {
+          "requiredDuringSchedulingIgnoredDuringExecution": {
+            "nodeSelectorTerms": [
+              {
+                "matchExpressions": [
+                  {
+                    "key": "kubernetes.io/os",
+                    "operator": "In",
+                    "values": [
+                      "linux"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "nodeAffinity": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "nodeSelectorTerms": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "matchExpressions": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "operator": {
+                              "type": "string"
+                            },
+                            "values": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tolerations": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true,
+      "items": {
+        "type": "object"
+      }
+    },
+    "nodeSelector": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "strategy": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "ports": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "metrics",
+        "health",
+        "web"
+      ],
+      "properties": {
+        "metrics": {
+          "type": "integer",
+          "maximum": 65535,
+          "minimum": 1
+        },
+        "health": {
+          "type": "integer",
+          "maximum": 65535,
+          "minimum": 1
         },
         "web": {
-            "type": "object",
-            "properties": {
-                "authorizedClientSPIFFEIDs": {
-                    "type": "array",
-                    "uniqueItems": true,
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "config": {
-                    "type": "object"
-                },
-                "configSecretName": {
-                    "default": "",
-                    "type": "string"
-                },
-                "enabled": {
-                    "type": "boolean"
-                },
-                "httpRoute": {
-                    "default": {
-                        "annotations": {},
-                        "enabled": false,
-                        "hostnames": [],
-                        "parentRefs": []
-                    },
-                    "type": "object",
-                    "properties": {
-                        "annotations": {
-                            "type": "object"
-                        },
-                        "enabled": {
-                            "default": false,
-                            "type": "boolean"
-                        },
-                        "hostnames": {
-                            "type": "array",
-                            "uniqueItems": true,
-                            "items": {
-                                "type": "string"
-                            }
-                        },
-                        "parentRefs": {
-                            "type": "array",
-                            "uniqueItems": true,
-                            "items": {
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "ingress": {
-                    "default": {
-                        "annotations": {},
-                        "className": "",
-                        "enabled": false
-                    },
-                    "type": "object",
-                    "properties": {
-                        "annotations": {
-                            "type": "object"
-                        },
-                        "className": {
-                            "type": "string"
-                        },
-                        "enabled": {
-                            "default": false,
-                            "type": "boolean"
-                        },
-                        "hosts": {
-                            "type": "array",
-                            "uniqueItems": true,
-                            "items": {
-                                "type": "object"
-                            }
-                        },
-                        "tls": {
-                            "type": "array",
-                            "uniqueItems": true,
-                            "items": {
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "networkPolicy": {
-                    "type": "object",
-                    "properties": {
-                        "create": {
-                            "type": "boolean"
-                        }
-                    }
-                },
-                "rbac": {
-                    "type": "object",
-                    "properties": {
-                        "createAggregation": {
-                            "default": false,
-                            "type": "boolean"
-                        },
-                        "createRoles": {
-                            "default": true,
-                            "type": "boolean"
-                        }
-                    }
-                },
-                "serverOnly": {
-                    "type": "boolean"
-                },
-                "serverReplicas": {
-                    "default": 1,
-                    "type": "integer"
-                },
-                "userActions": {
-                    "type": "object",
-                    "properties": {
-                        "access": {
-                            "default": "Impersonated",
-                            "type": "string",
-                            "enum": [
-                                "Impersonated",
-                                "FineGrained"
-                            ]
-                        }
-                    }
-                }
-            }
+          "type": "integer",
+          "maximum": 65535,
+          "minimum": 1
         }
+      }
+    },
+    "hostNetwork": {
+      "default": false,
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "extraVolumes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true,
+      "items": {
+        "type": "object"
+      }
+    },
+    "extraEnvs": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true,
+      "items": {
+        "type": "object"
+      }
+    },
+    "extraArgs": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "extraVolumeMounts": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true,
+      "items": {
+        "type": "object"
+      }
+    },
+    "logLevel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "debug",
+        "info",
+        "error",
+        null
+      ]
+    },
+    "serviceMonitor": {
+      "default": {
+        "create": false,
+        "interval": "60s",
+        "scrapeTimeout": "30s"
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "create": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "interval": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scrapeTimeout": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "labels": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "service": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "ipFamilyPolicy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "",
+            "SingleStack",
+            "PreferDualStack",
+            "RequireDualStack",
+            null
+          ]
+        }
+      }
+    },
+    "spiffe": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "workloadAPI": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "endpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "csiDriver": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "brokerAPI": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "endpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ids": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "marketplace": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "account": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     }
+  }
 }
